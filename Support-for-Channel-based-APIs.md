@@ -32,6 +32,35 @@ These endpoints are available in all recent Kubernetes control planes.
 The WebSocket endpoints offered by Kubernetes have limitations compared to their SPDY ancestors.
 They are also awkward to connect to from browser-style contexts like Deno.
 
-## Deno Background
+## Limitations with `/x/kubernetes_client`
 
-[TODO]
+### TLS authentication is not supported
+* Caused by: Deno limitation
+* Tracking issue: https://github.com/denoland/deno/issues/11846
+* Workarounds:
+  * Switch to a header-based authentication scheme such as token auth
+  * Connect thru `kubectl proxy --reject-paths='^-$'` instead of connecting directly to the cluster
+
+### Cannot connect to bare IP addresses over HTTPS
+* Caused by: Deno limitation
+* Tracking issue: https://github.com/denoland/deno/issues/7660
+* Workarounds:
+  * Add an entry to `/etc/hosts` (or to actual DNS) for your cluster's IP address 
+  * Connect thru `kubectl proxy --reject-paths='^-$'` instead of connecting directly to the cluster
+
+### Cannot send EOF for exec/attach stdin
+* Caused by: Kubernetes limitation
+* Tracking issue: https://github.com/kubernetes/kubernetes/issues/89899
+* Workarounds: None
+
+The only way to EOF the remote process over Kubernetes WebSocket is by closing the socket.
+This means that any final output will likely not be returned to the client.
+
+### Cannot open more port forwards on existing connection
+* Caused by: Kubernetes limitation
+* Tracking issue: (none yet)
+* Workarounds: None
+
+Whenever a new tunneled connection is desired for port-forwarding,
+a whole new WebSocket (and thus TCP socket) must be set up.
+This is specific to the Kubernetes WebSocket protocol as the SPDY protocol can multiplex efficiently.
