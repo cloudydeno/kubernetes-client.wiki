@@ -6,7 +6,7 @@ The Kubernetes API contains a small number of special APIs which allow for bidir
 
 These APIs all use a Kubernetes concept called "channels" to expose their streaming functionality.
 
-This library (`/x/kubernetes_client`) includes experimental support for those channel-based APIs.
+`/x/kubernetes_client` includes experimental support for those channel-based APIs.
 However, there are multiple significant restrictions, because of various causes which we will get into below.
 
 > TIP: For local development, it's very likely that these APIs will not successfully connect.  
@@ -18,19 +18,25 @@ However, there are multiple significant restrictions, because of various causes 
 
 ## Kubernetes Background
 
-Traditionally, the channel-based APIs in Kubernetes are served by `apiserver` over the SPDY networking protocol.
-Kubectl commands such as `kubectl exec` and `kubectl port-forward` continue to use SPDY to this day.
+Traditionally, the channel-based APIs in Kubernetes have been served by `apiserver` over the SPDY networking protocol.
+Kubectl commands such as `kubectl exec` and `kubectl port-forward` continue to use SPDY
+([see #48633](https://github.com/kubernetes/kubernetes/issues/48633)).
 Unfortunately, SPDY became an obsolete protocol, and new software does not support SPDY anymore.
 
-SPDY's useful components were reused when defining the modern HTTP/2 specification.
-There is no cross-compatibility between the two, though. SPDY and HTTP/2 are two different protocols.
+SPDY's useful bits were borrowed when defining the modern HTTP/2 specification.
+There is no cross-compatibility between the two, though, and SPDY and HTTP/2 are two different protocols.
+[Kubernetes may one day replace SPDY with HTTP/2 (#7452)](https://github.com/kubernetes/kubernetes/issues/7452).
 
 When Kubernetes was faced with the fading compatibility of SPDY,
-the path forward was adding WebSocket alternatives for the relevant APIs (exec/attach and port-forward).
-These endpoints are available in all recent Kubernetes control planes.
+it added WebSocket alternatives for the relevant APIs (exec/attach and port-forward).
+These endpoints have been available in Kubernetes control planes for years.
 
 The WebSocket endpoints offered by Kubernetes have limitations compared to their SPDY ancestors.
-They are also awkward to connect to from browser-style contexts like Deno.
+They are also somewhat incompatible with browser-style contexts like Deno.
+Kubectl may still switch to WebSocket for exec/attach
+([see #89163](https://github.com/kubernetes/kubernetes/issues/89163)),
+but the Kubernetes WebSocket limitations will have to be addressed first.
+
 
 ## Limitations imposed by Deno
 
