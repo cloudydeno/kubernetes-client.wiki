@@ -34,6 +34,12 @@ They are also awkward to connect to from browser-style contexts like Deno.
 
 ## Limitations imposed by Deno
 
+### Requires running `deno` with `--unstable`
+* Tracking issue: https://chromestatus.com/feature/5189728691290112
+
+The current implementation is using `WebSocketStream` which is not yet accepted into the wider web platform.
+Deno therefore gates `WebSocketStream` behind `--unstable`.
+
 ### TLS authentication is not supported
 * Tracking issue: https://github.com/denoland/deno/issues/11846
 * Workarounds:
